@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia Terminal — Mac M1</title>
+<link rel="icon" type="image/svg+xml" href="icone.svg">
+<link rel="apple-touch-icon" href="icone.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Terminal Guia">
+<meta name="theme-color" content="#0d0d0d">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --sidebar: #111;
+    --card: #181818;
+    --border: #2a2a2a;
+    --text: #d4d4d4;
+    --muted: #666;
+    --rose: #f472b6;
+    --rose-dim: #9d174d;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --sidebar-w: 270px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 100;
+  }
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 4px;
+  }
+  .sidebar-header p { font-size: 11px; color: var(--muted); }
+
+  /* progresso geral */
+  .progress-wrap {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: #2a2a2a;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose-dim), var(--rose));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* nav links */
+  nav { flex: 1; padding: 10px 0; overflow-y: auto; min-height: 0; }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s, background 0.2s;
+    position: relative;
+  }
+  nav a:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  nav a.done { color: var(--green); }
+  nav a.danger-link { color: #f87171; }
+  nav a .check {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid #333;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    transition: all 0.2s;
+  }
+  nav a.done .check { background: var(--green); border-color: var(--green); color: #000; }
+  nav a .tag {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tag-danger { background: rgba(239,68,68,0.15); color: #f87171; }
+  .tag-tip    { background: rgba(250,204,21,0.12); color: #fbbf24; }
+  .tag-new    { background: rgba(244,114,182,0.12); color: var(--rose); }
+
+  /* botão copiar dúvidas */
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn-copy-doubts {
+    background: rgba(244,114,182,0.1);
+    border: 1px solid var(--rose-dim);
+    color: var(--rose);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.2s;
+    font-family: inherit;
+  }
+  .btn-copy-doubts:hover { background: rgba(244,114,182,0.18); }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-width: 0;
+    padding: 0 56px 48px;
+  }
+
+  /* seção */
+  section {
+    margin-bottom: 64px;
+    scroll-margin-top: 68px;
+  }
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title-wrap h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .section-title-wrap p { font-size: 13px; color: var(--muted); }
+  .section-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-done {
+    background: rgba(74,222,128,0.08);
+    border-color: #166534;
+    color: #86efac;
+  }
+  .btn-done:hover { background: rgba(74,222,128,0.16); }
+  .btn-done.active { background: var(--green); color: #000; border-color: var(--green); font-weight: 700; }
+  .btn-doubt {
+    background: rgba(244,114,182,0.08);
+    border-color: var(--rose-dim);
+    color: var(--rose);
+  }
+  .btn-doubt:hover { background: rgba(244,114,182,0.16); }
+  .doubt-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    background: var(--rose);
+    color: #000;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  /* subtópico */
+  .topic { margin-bottom: 32px; }
+  .topic h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #e5e5e5;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topic h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 16px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+  }
+
+  /* boxes de aviso */
+  .box {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    border-left: 3px solid;
+  }
+  .box p, .box li { font-size: 14px; }
+  .box-danger  { background: rgba(239,68,68,0.06);  border-color: var(--danger);  }
+  .box-warn    { background: rgba(245,158,11,0.06); border-color: var(--warn);    }
+  .box-green   { background: rgba(74,222,128,0.06); border-color: var(--green);   }
+  .box-blue    { background: rgba(96,165,250,0.06); border-color: var(--blue);    }
+  .box-purple  { background: rgba(167,139,250,0.06);border-color: var(--purple);  }
+  .box-rose    { background: rgba(244,114,182,0.06);border-color: var(--rose);    }
+  .box strong { color: #fff; }
+  .box-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+
+  /* código */
+  code {
+    font-family: 'Fira Code', 'SF Mono', 'Menlo', monospace;
+    font-size: 13px;
+    background: #1e1e1e;
+    border: 1px solid #2e2e2e;
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: #e879f9;
+  }
+  pre {
+    background: #141414;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 13px;
+    color: #e5e5e5;
+    line-height: 1.8;
+  }
+  .cmd-danger code { color: #f87171; }
+  .cmd-safe   code { color: #86efac; }
+  .cmd-info   code { color: #93c5fd; }
+
+  /* tabela */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: #161616;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1e1e1e;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td code { font-size: 12px; }
+
+  /* listas */
+  ul, ol { padding-left: 20px; }
+  li { margin-bottom: 6px; font-size: 14px; }
+  li ul { margin-top: 6px; }
+
+  p { margin-bottom: 12px; font-size: 14px; }
+  strong { color: #fff; }
+
+  /* badge */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .badge-danger  { background: rgba(239,68,68,0.2);  color: #f87171; }
+  .badge-warn    { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .badge-green   { background: rgba(74,222,128,0.2); color: #4ade80; }
+  .badge-blue    { background: rgba(96,165,250,0.2); color: #60a5fa; }
+  .badge-mac     { background: rgba(244,114,182,0.15);color: var(--rose); }
+
+  /* semanas */
+  .week-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .week-card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rose);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .week-card ul li { font-size: 13px; color: var(--text); }
+
+  /* cheat sheet */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .cheat-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .cheat-block h4 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .cheat-block table { margin: 0; }
+  .cheat-block th, .cheat-block td { padding: 6px 8px; font-size: 12px; }
+
+  /* ── MODAL ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 28px;
+    width: 480px;
+    max-width: 90vw;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .modal h3 { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .modal .modal-topic { font-size: 12px; color: var(--rose); margin-bottom: 16px; }
+  .modal textarea {
+    width: 100%;
+    height: 140px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 12px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+  .modal textarea:focus { border-color: var(--rose-dim); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+  .btn-save {
+    background: var(--rose);
+    border: none;
+    color: #000;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-save:hover { opacity: 0.85; }
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid #333;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-cancel:hover { color: var(--text); }
+
+  .saved-doubts { margin-top: 16px; }
+  .saved-doubts h4 { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .saved-doubt-item {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 6px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .saved-doubt-item .del-doubt {
+    background: none;
+    border: none;
+    color: #444;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+  .saved-doubt-item .del-doubt:hover { color: var(--danger); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 13px;
+    color: #fff;
+    z-index: 300;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.green { border-color: var(--green); color: var(--green); }
+  .toast.rose  { border-color: var(--rose); color: var(--rose); }
+
+  /* ── BOTÃO FLUTUANTE DE DÚVIDA ── */
+  .fab-doubt {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1a1a1a;
+    border: 1.5px solid var(--rose-dim);
+    color: var(--rose);
+    border-radius: 40px;
+    padding: 10px 18px 10px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 0 0 rgba(244,114,182,0.3);
+    transition: all 0.2s ease;
+  }
+  .fab-doubt:hover {
+    background: rgba(244,114,182,0.12);
+    border-color: var(--rose);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.5), 0 0 0 4px rgba(244,114,182,0.1);
+  }
+  .fab-doubt .fab-icon { font-size: 16px; line-height: 1; }
+  .fab-doubt .fab-label { max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fab-doubt .fab-badge {
+    background: var(--rose);
+    color: #000;
+    border-radius: 50%;
+    width: 18px; height: 18px;
+    font-size: 10px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .fab-doubt .fab-badge.visible { display: inline-flex; }
+
+  /* ── CHECK DO NAV CLICÁVEL ── */
+  nav a .check {
+    transition: transform 0.15s, background 0.15s, border-color 0.15s;
+  }
+  nav a .check:hover {
+    transform: scale(1.25);
+    border-color: var(--green) !important;
+  }
+  nav a.done .check:hover {
+    background: #166534;
+  }
+
+  /* ── RODAPÉ DE SEÇÃO ── */
+  .section-bottom {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-done-bottom {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1.5px solid #166534;
+    background: rgba(74,222,128,0.07);
+    color: #86efac;
+    transition: all 0.2s;
+  }
+  .btn-done-bottom:hover { background: rgba(74,222,128,0.15); }
+  .btn-done-bottom.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+    font-weight: 700;
+  }
+
+  /* ── BUSCA ── */
+  .search-wrap {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0d0d0d;
+    border: 1px solid #2e2e2e;
+    border-radius: 8px;
+    padding: 7px 10px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--rose-dim); }
+  .search-box .si { font-size: 13px; flex-shrink: 0; color: var(--muted); }
+  .search-box input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .search-box input::placeholder { color: #444; }
+  .search-clear {
+    background: none;
+    border: none;
+    color: #444;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0 2px;
+    line-height: 1;
+    display: none;
+    flex-shrink: 0;
+  }
+  .search-clear:hover { color: var(--text); }
+  .search-clear.visible { display: block; }
+
+  /* painel de resultados */
+  .search-results {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .search-results.open { display: flex; }
+  .search-none {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 16px 0;
+  }
+  .sr-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .sr-item:hover, .sr-item.focused {
+    background: rgba(255,255,255,0.04);
+    border-color: #2e2e2e;
+  }
+  .sr-section {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--rose);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sr-match {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.4;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .sr-match mark {
+    background: rgba(244,114,182,0.25);
+    color: var(--rose);
+    border-radius: 2px;
+    padding: 0 1px;
+    font-style: normal;
+  }
+  .sr-count {
+    font-size: 10px;
+    color: var(--muted);
+    padding: 2px 4px;
+    margin-top: 2px;
+  }
+
+  /* highlight no conteúdo */
+  mark.hl {
+    background: rgba(244,114,182,0.2);
+    color: inherit;
+    border-radius: 2px;
+    outline: 1.5px solid rgba(244,114,182,0.35);
+    padding: 0 1px;
+  }
+  mark.hl-focus {
+    background: rgba(244,114,182,0.45);
+    outline-color: var(--rose);
+  }
+
+  /* ── TOPBAR COM TOGGLE ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(13,13,13,0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    margin-bottom: 32px;
+    transition: border-color 0.2s;
+  }
+  .topbar.scrolled { border-bottom-color: var(--border); }
+
+  .menu-toggle {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+  .menu-toggle:hover { background: #2a2a2a; border-color: #444; }
+  .menu-toggle.open  { border-color: var(--rose-dim); color: var(--rose); }
+
+  .topbar-title {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* overlay escuro atrás da sidebar no mobile */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 99;
+    backdrop-filter: blur(2px);
+  }
+  .sidebar-overlay.open { display: block; }
+
+  /* ── RESPONSIVO MOBILE ── */
+  @media (max-width: 768px) {
+    aside {
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+      width: 280px;
+      box-shadow: none;
+    }
+    aside.open {
+      transform: translateX(0);
+      box-shadow: 8px 0 48px rgba(0,0,0,0.6);
+    }
+
+    main {
+      margin-left: 0;
+      padding: 0 18px 48px;
+    }
+
+    .section-header {
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .section-actions {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .section-title-wrap h2 { font-size: 18px; }
+
+    /* tabelas roláveis */
+    .table-wrap, table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    /* grids viram coluna única */
+    .cheat-grid { grid-template-columns: 1fr; gap: 10px; }
+    .gloss-grid  { grid-template-columns: 1fr; gap: 10px; }
+
+    pre {
+      font-size: 12px;
+      padding: 12px 14px;
+    }
+    pre code { font-size: 12px; }
+
+    .topic h3 { font-size: 15px; }
+    p, li { font-size: 13px; }
+
+    /* FAB sobe pra não colidir com barra de endereço */
+    .fab-doubt {
+      bottom: 20px;
+      right: 16px;
+      padding: 9px 14px 9px 12px;
+      font-size: 12px;
+    }
+    .fab-doubt .fab-label { max-width: 120px; }
+
+    /* toast acima do FAB */
+    .toast {
+      bottom: 76px;
+      right: 16px;
+      left: 16px;
+      text-align: center;
+    }
+
+    /* modal ocupa quase tudo */
+    .modal {
+      width: 96vw;
+      padding: 20px 16px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    /* rodapé de seção centraliza */
+    .section-bottom { justify-content: center; }
+    .btn-done-bottom { width: 100%; text-align: center; }
+
+    /* week cards */
+    .week-card { padding: 14px 16px; }
+  }
+
+  /* ── TOGGLE DESKTOP (colapsar sidebar) ── */
+  @media (min-width: 769px) {
+    body.sidebar-collapsed aside { transform: translateX(-100%); }
+    body.sidebar-collapsed main  { margin-left: 0; }
+    aside { transition: transform 0.28s cubic-bezier(.4,0,.2,1); }
+    main  { transition: margin-left 0.28s cubic-bezier(.4,0,.2,1); }
+    main  { padding-top: 0; }
+  }
+
+  /* glossário */
+  .gloss-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .gloss-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .gloss-card .term {
+    font-family: 'Fira Code','SF Mono','Menlo',monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rose);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .gloss-card .term-en {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: inherit;
+    margin-left: 6px;
+    font-weight: 400;
+  }
+  .gloss-card p { font-size: 13px; margin: 0; color: var(--text); }
+  .gloss-card .example {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #555;
+    font-family: 'Fira Code','SF Mono','Menlo',monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <h2>Terminal · Mac M1</h2>
+    <p>Guia completo de estudo</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Progresso geral</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="si">⌕</span>
+      <input type="search" id="search-input" placeholder="Buscar no guia…" autocomplete="off" spellcheck="false">
+      <button class="search-clear" id="search-clear" onclick="clearSearch()" title="Limpar">✕</button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+  <nav id="sidebar-nav">
+    <a href="#s0" data-id="s0" class="danger-link"><span class="check">✓</span> 🛡️ Segurança Primeiro <span class="tag tag-danger">LEIA 1º</span></a>
+    <a href="#s1" data-id="s1"><span class="check">✓</span> 💻 O que é o Terminal</a>
+    <a href="#s2" data-id="s2"><span class="check">✓</span> 🗂 Navegação Básica</a>
+    <a href="#s3" data-id="s3"><span class="check">✓</span> 📄 Arquivos e Pastas</a>
+    <a href="#s4" data-id="s4" class="danger-link"><span class="check">✓</span> ☠️ Comando rm - Atenção <span class="tag tag-danger">PERIGO</span></a>
+    <a href="#s5" data-id="s5"><span class="check">✓</span> 🗑 Trash — Delete Seguro <span class="tag tag-tip">MAC</span></a>
+    <a href="#s6" data-id="s6"><span class="check">✓</span> 🔍 Ver Conteúdo de Arquivos</a>
+    <a href="#s7" data-id="s7"><span class="check">✓</span> ⚙️ Permissões e sudo</a>
+    <a href="#s8" data-id="s8"><span class="check">✓</span> 🧰 Homebrew no Mac M1 <span class="tag tag-mac">M1</span></a>
+    <a href="#s9" data-id="s9"><span class="check">✓</span> 🛠 Boas Práticas</a>
+    <a href="#s10" data-id="s10"><span class="check">✓</span> 🚨 Se Algo Der Errado</a>
+    <a href="#s11" data-id="s11"><span class="check">✓</span> 📅 Plano 4 Semanas</a>
+    <a href="#s12" data-id="s12"><span class="check">✓</span> ⚡ Cheat Sheet</a>
+    <a href="#s13" data-id="s13"><span class="check">✓</span> 📖 Glossário de Termos <span class="tag tag-new">NOVO</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn-copy-doubts" onclick="copyAllDoubts()">📋 Copiar todas as dúvidas</button>
+  </div>
+</aside>
+
+<!-- ══════════════ MODAL DÚVIDAS ══════════════ -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <h3>Registrar dúvida</h3>
+    <div class="modal-topic" id="modal-topic-name"></div>
+    <textarea id="doubt-text" placeholder="Escreva sua dúvida aqui..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModalDirect()">Cancelar</button>
+      <button class="btn-save" onclick="saveDoubt()">Salvar dúvida</button>
+    </div>
+    <div class="saved-doubts" id="saved-doubts-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════ BOTÃO FLUTUANTE ══════════════ -->
+<button class="fab-doubt" id="fab-doubt" onclick="openModalFab()">
+  <span class="fab-icon">💬</span>
+  <span class="fab-label" id="fab-label">Dúvida</span>
+  <span class="fab-badge" id="fab-badge"></span>
+</button>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ MAIN CONTENT ══════════════ -->
+<main>
+<div class="topbar" id="topbar">
+  <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()" title="Mostrar/ocultar menu">☰</button>
+  <span class="topbar-title" id="topbar-title">Terminal · Mac M1</span>
+</div>
+
+<!-- ═══ SEÇÃO 0: SEGURANÇA ═══ -->
+<section id="s0">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🛡️ Segurança Primeiro</h2>
+      <p>Leia esta seção antes de qualquer outra. Vai te poupar de dores de cabeça.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s0','🛡️ Segurança Primeiro')">💬 Dúvidas <span class="doubt-count" id="dc-s0" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s0" onclick="toggleDone('s0')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="box box-danger">
+    <div class="box-title">⚠️ Princípio fundamental</div>
+    <p><strong>No Terminal, não existe "Desfazer".</strong> Ao contrário do Finder, quando você deleta algo pelo Terminal com <code>rm</code>, ele não vai para a Lixeira — ele some. Para sempre. Por isso esta seção vem primeiro.</p>
+  </div>
+
+  <div class="topic">
+    <h3>🚫 Comandos que você NUNCA deve digitar (agora ou sem entender 100%)</h3>
+    <p>Estes comandos podem destruir seu sistema, seus arquivos ou tornar o Mac inutilizável:</p>
+    <div class="box box-danger">
+      <div class="box-title">Lista negra absoluta</div>
+      <table>
+        <tr><th>Comando</th><th>O que faz</th><th>Grau</th></tr>
+        <tr><td class="cmd-danger"><code>rm -rf /</code></td><td>Deleta TODO o sistema operacional</td><td><span class="badge badge-danger">FATAL</span></td></tr>
+        <tr><td class="cmd-danger"><code>rm -rf ~</code></td><td>Deleta toda a sua pasta de usuário (documentos, fotos, tudo)</td><td><span class="badge badge-danger">FATAL</span></td></tr>
+        <tr><td class="cmd-danger"><code>rm -rf .</code></td><td>Deleta tudo na pasta atual recursivamente</td><td><span class="badge badge-danger">PERIGOSO</span></td></tr>
+        <tr><td class="cmd-danger"><code>rm -rf *</code></td><td>Deleta tudo na pasta atual</td><td><span class="badge badge-danger">PERIGOSO</span></td></tr>
+        <tr><td class="cmd-danger"><code>chmod -R 000 /</code></td><td>Remove todas as permissões do sistema</td><td><span class="badge badge-danger">FATAL</span></td></tr>
+        <tr><td class="cmd-danger"><code>:(){ :|:& };:</code></td><td>Fork bomb — trava o computador completamente</td><td><span class="badge badge-warn">TRAVA</span></td></tr>
+        <tr><td class="cmd-danger"><code>dd if=/dev/zero of=/dev/disk0</code></td><td>Apaga o disco inteiro</td><td><span class="badge badge-danger">FATAL</span></td></tr>
+        <tr><td class="cmd-danger"><code>sudo rm -rf /System</code></td><td>Apaga os arquivos do sistema macOS</td><td><span class="badge badge-danger">FATAL</span></td></tr>
+      </table>
+    </div>
+
+    <div class="box box-warn">
+      <div class="box-title">Regra prática</div>
+      <p>Se alguém na internet te pedir para rodar um comando que você não entende completamente, <strong>não rode</strong>. Pesquise cada parte antes. Use <code>man nome-do-comando</code> para ver o manual.</p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>✅ Regras de Ouro do Terminal Seguro</h3>
+    <ol>
+      <li><strong>Nunca use <code>sudo</code> sem entender o que o comando faz</strong> — sudo dá poderes de administrador total</li>
+      <li><strong>Sempre verifique onde você está</strong> com <code>pwd</code> antes de deletar qualquer coisa</li>
+      <li><strong>Use <code>trash</code> em vez de <code>rm</code></strong> para deletar (vai para a Lixeira como o Finder)</li>
+      <li><strong>Leia o comando duas vezes antes de apertar Enter</strong></li>
+      <li><strong>Nunca copie e cole comandos de sites aleatórios</strong> sem entender cada parte</li>
+      <li><strong>Mantenha o Time Machine ativo</strong> — é seu seguro de vida</li>
+    </ol>
+  </div>
+
+  <div class="topic">
+    <h3>🔍 Como verificar um comando antes de executar</h3>
+    <div class="box box-blue">
+      <div class="box-title">Técnica do echo</div>
+      <p>Antes de um comando que age em arquivos, use <code>echo</code> para ver o que ele faria sem executar de verdade:</p>
+      <pre><code># Em vez de:
+rm arquivo.txt
+
+# Teste antes com echo:
+echo rm arquivo.txt
+# Vai imprimir: rm arquivo.txt — mas NÃO vai deletar nada
+
+# Outro exemplo: ver o que ls mostraria
+ls -la ~/Desktop</code></pre>
+    </div>
+
+    <div class="box box-green">
+      <div class="box-title">Técnica do --dry-run ou -n</div>
+      <p>Alguns comandos têm flag de simulação. Sempre procure por ela:</p>
+      <pre><code>rsync --dry-run -av origem/ destino/
+# Mostra o que seria copiado, sem copiar nada</code></pre>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>💾 Backup antes de tudo</h3>
+    <p>Antes de trabalhar em arquivos importantes pelo Terminal, copie-os:</p>
+    <pre><code># Copiar um arquivo antes de editar
+cp documento.txt documento.txt.backup
+
+# Copiar uma pasta inteira
+cp -r minha-pasta minha-pasta-backup
+
+# Ver se o backup foi criado
+ls -la</code></pre>
+    <div class="box box-rose">
+      <div class="box-title">Dica — Time Machine no Mac M1</div>
+      <p>Vá em <strong>Preferências do Sistema → Time Machine</strong> e conecte um HD externo. Com ele ativo, você pode recuperar qualquer arquivo deletado nos últimos dias/semanas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 1: O QUE É O TERMINAL ═══ -->
+<section id="s1">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>💻 O que é o Terminal</h2>
+      <p>Entenda antes de usar. Conceitos essenciais.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s1','💻 O que é o Terminal')">💬 Dúvidas <span class="doubt-count" id="dc-s1" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s1" onclick="toggleDone('s1')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>O que é o Terminal?</h3>
+    <p>O Terminal é uma interface de <strong>texto</strong> para controlar o computador. Em vez de clicar em ícones, você digita comandos. É a mesma coisa que o Finder faz, só que por texto — e muito mais poderoso.</p>
+    <p>No Mac, o app Terminal fica em: <strong>Finder → Aplicativos → Utilitários → Terminal</strong>.</p>
+    <div class="box box-blue">
+      <div class="box-title">Analogia</div>
+      <p>Pense no Finder como um carro automático (clique e vai) e o Terminal como um manual — você tem controle total, mas precisa saber o que está fazendo.</p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Terminal vs Shell vs Bash vs Zsh</h3>
+    <table>
+      <tr><th>Termo</th><th>O que é</th></tr>
+      <tr><td><strong>Terminal</strong></td><td>O app em si — a janela onde você digita</td></tr>
+      <tr><td><strong>Shell</strong></td><td>O programa que interpreta seus comandos (roda dentro do Terminal)</td></tr>
+      <tr><td><strong>Bash</strong></td><td>Um tipo de Shell — o padrão antigo do Mac (até macOS Catalina)</td></tr>
+      <tr><td><strong>Zsh</strong></td><td>O Shell padrão do Mac M1 (macOS Catalina em diante) — você usa este</td></tr>
+    </table>
+    <div class="box box-rose">
+      <div class="box-title">Você usa Zsh <span class="badge badge-mac">Mac M1</span></div>
+      <p>No seu Mac M1, o shell padrão é o <strong>Zsh</strong>. Para confirmar, abra o Terminal e veja o prompt — provavelmente termina com <code>%</code>. Para verificar: <code>echo $SHELL</code> → retorna <code>/bin/zsh</code></p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Anatomia de um comando</h3>
+    <pre><code>comando  -opções  argumento1  argumento2
+   ↑         ↑          ↑           ↑
+ o quê    como        em quê      onde</code></pre>
+    <p>Exemplo real:</p>
+    <pre><code>ls  -la  ~/Desktop
+ ↑   ↑      ↑
+ ls  all  pasta Desktop
+(listar) (detalhes + ocultos) (nesta pasta)</code></pre>
+    <h4>Regras importantes</h4>
+    <ul>
+      <li>Maiúsculas e minúsculas importam: <code>Desktop</code> ≠ <code>desktop</code></li>
+      <li>Espaços importam — <code>rm -rf</code> é diferente de <code>rm-rf</code></li>
+      <li>Opções com <code>-</code> são abreviadas: <code>-l</code>. Com <code>--</code> são por extenso: <code>--list</code></li>
+      <li>Enter executa o comando</li>
+    </ul>
+  </div>
+
+  <div class="topic">
+    <h3>O Prompt</h3>
+    <p>O prompt é o que aparece antes de você digitar. No Zsh do Mac costuma ser:</p>
+    <pre><code>nomedousuario@MacBook-Pro pasta %</code></pre>
+    <ul>
+      <li><code>%</code> = Zsh esperando seu comando</li>
+      <li><code>$</code> = Bash esperando seu comando</li>
+      <li><code>#</code> = você está como root (super perigoso, não faça isso)</li>
+    </ul>
+  </div>
+
+  <div class="topic">
+    <h3>Atalhos essenciais do Terminal</h3>
+    <table>
+      <tr><th>Atalho</th><th>O que faz</th></tr>
+      <tr><td><code>Tab</code></td><td>Autocompleta nomes de arquivos e pastas — USE SEMPRE</td></tr>
+      <tr><td><code>↑ / ↓</code></td><td>Navega no histórico de comandos</td></tr>
+      <tr><td><code>Ctrl + C</code></td><td>Para/cancela um comando em execução</td></tr>
+      <tr><td><code>Ctrl + L</code></td><td>Limpa a tela (= clear)</td></tr>
+      <tr><td><code>Ctrl + A</code></td><td>Vai ao início da linha</td></tr>
+      <tr><td><code>Ctrl + E</code></td><td>Vai ao fim da linha</td></tr>
+      <tr><td><code>Ctrl + U</code></td><td>Apaga toda a linha atual</td></tr>
+      <tr><td><code>Cmd + T</code></td><td>Abre nova aba no Terminal</td></tr>
+      <tr><td><code>history</code></td><td>Mostra todos os comandos já digitados</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 2: NAVEGAÇÃO ═══ -->
+<section id="s2">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🗂 Navegação Básica</h2>
+      <p>Como se orientar no computador pelo Terminal.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s2','🗂 Navegação Básica')">💬 Dúvidas <span class="doubt-count" id="dc-s2" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s2" onclick="toggleDone('s2')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>pwd — Onde estou?</h3>
+    <p><strong>Print Working Directory</strong> — mostra a pasta atual. Use sempre antes de deletar algo.</p>
+    <pre><code>pwd
+# Retorna algo como: /Users/pricilla/Desktop</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>ls — O que tem aqui?</h3>
+    <p>Lista o conteúdo da pasta atual.</p>
+    <table>
+      <tr><th>Comando</th><th>O que mostra</th></tr>
+      <tr><td><code>ls</code></td><td>Lista básica</td></tr>
+      <tr><td><code>ls -l</code></td><td>Lista com detalhes (permissões, tamanho, data)</td></tr>
+      <tr><td><code>ls -a</code></td><td>Mostra arquivos ocultos (os que começam com .)</td></tr>
+      <tr><td><code>ls -la</code></td><td>Detalhes + ocultos (o mais completo)</td></tr>
+      <tr><td><code>ls -lh</code></td><td>Tamanho legível (KB, MB)</td></tr>
+      <tr><td><code>ls ~/Desktop</code></td><td>Lista o Desktop sem sair da pasta atual</td></tr>
+    </table>
+  </div>
+
+  <div class="topic">
+    <h3>cd — Mover entre pastas</h3>
+    <table>
+      <tr><th>Comando</th><th>O que faz</th></tr>
+      <tr><td><code>cd Desktop</code></td><td>Entra na pasta Desktop (relativa)</td></tr>
+      <tr><td><code>cd ~/Desktop</code></td><td>Vai para o Desktop (absoluto, funciona de qualquer lugar)</td></tr>
+      <tr><td><code>cd ..</code></td><td>Volta uma pasta (sobe um nível)</td></tr>
+      <tr><td><code>cd ../..</code></td><td>Volta dois níveis</td></tr>
+      <tr><td><code>cd ~</code></td><td>Vai direto para sua pasta home</td></tr>
+      <tr><td><code>cd -</code></td><td>Volta para a pasta anterior (toggle)</td></tr>
+      <tr><td><code>cd</code></td><td>Sem argumento = vai para home</td></tr>
+    </table>
+  </div>
+
+  <div class="topic">
+    <h3>Caminhos: absoluto vs relativo</h3>
+    <table>
+      <tr><th>Tipo</th><th>Exemplo</th><th>Quando usar</th></tr>
+      <tr><td><strong>Absoluto</strong></td><td><code>/Users/pricilla/Desktop/foto.jpg</code></td><td>Começa com / — funciona de qualquer lugar</td></tr>
+      <tr><td><strong>Relativo</strong></td><td><code>Desktop/foto.jpg</code></td><td>Relativo à pasta atual — depende de onde você está</td></tr>
+    </table>
+    <div class="box box-warn">
+      <div class="box-title">Atenção</div>
+      <p>Prefira sempre caminhos <strong>absolutos</strong> ao deletar ou mover arquivos importantes. Use <code>pwd</code> para descobrir o caminho completo de onde você está.</p>
+    </div>
+
+    <h4>Símbolos especiais</h4>
+    <table>
+      <tr><th>Símbolo</th><th>Significa</th></tr>
+      <tr><td><code>~</code></td><td>Sua pasta home: /Users/pricilla</td></tr>
+      <tr><td><code>.</code></td><td>Pasta atual</td></tr>
+      <tr><td><code>..</code></td><td>Pasta acima (pai)</td></tr>
+      <tr><td><code>/</code></td><td>Raiz do sistema (root) — cuidado ao operar aqui</td></tr>
+    </table>
+  </div>
+
+  <div class="topic">
+    <h3>Estrutura de pastas do Mac M1</h3>
+    <pre><code>/                        ← raiz do sistema (nunca mexa aqui)
+├── Users/
+│   └── pricilla/        ← sua home (~)
+│       ├── Desktop/
+│       ├── Documents/
+│       ├── Downloads/
+│       ├── Pictures/
+│       └── .zshrc       ← arquivo oculto de configuração do Zsh
+├── Applications/
+├── System/              ← sistema operacional (nunca mexa)
+└── Library/</code></pre>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 3: ARQUIVOS E PASTAS ═══ -->
+<section id="s3">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>📄 Arquivos e Pastas</h2>
+      <p>Criar, copiar, mover — as operações do dia a dia.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s3','📄 Arquivos e Pastas')">💬 Dúvidas <span class="doubt-count" id="dc-s3" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s3" onclick="toggleDone('s3')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Criar pastas e arquivos</h3>
+    <pre><code># Criar pasta
+mkdir nome-da-pasta
+mkdir -p pasta/subpasta/outra   # cria toda a hierarquia de uma vez
+
+# Criar arquivo vazio
+touch arquivo.txt
+touch index.html style.css      # cria vários de uma vez
+
+# Criar arquivo com conteúdo
+echo "Olá mundo" > arquivo.txt  # cria/sobrescreve
+echo "mais texto" >> arquivo.txt # adiciona ao final</code></pre>
+    <div class="box box-warn">
+      <div class="box-title">Cuidado com &gt; vs &gt;&gt;</div>
+      <p><code>&gt;</code> sobrescreve o arquivo inteiro. <code>&gt;&gt;</code> adiciona ao final. Use <code>&gt;&gt;</code> se não quiser perder o conteúdo atual.</p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Copiar (cp) — Seguro, use bastante</h3>
+    <pre><code># Copiar arquivo
+cp origem.txt destino.txt
+
+# Copiar para outra pasta
+cp foto.jpg ~/Desktop/
+
+# Copiar pasta inteira (-r = recursivo)
+cp -r minha-pasta/ ~/Desktop/backup-pasta/
+
+# Copiar preservando atributos (datas, permissões)
+cp -rp minha-pasta/ backup/</code></pre>
+    <div class="box box-green">
+      <div class="box-title">Hábito recomendado</div>
+      <p>Antes de editar qualquer arquivo importante, sempre faça: <code>cp arquivo.txt arquivo.txt.bak</code></p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Mover / Renomear (mv)</h3>
+    <pre><code># Mover arquivo para pasta
+mv arquivo.txt ~/Desktop/
+
+# Renomear arquivo (mesmo conceito — mover para outro nome)
+mv nome-antigo.txt nome-novo.txt
+
+# Mover pasta inteira
+mv minha-pasta/ ~/Documents/</code></pre>
+    <div class="box box-warn">
+      <div class="box-title">mv sobrescreve sem avisar</div>
+      <p>Se já existir um arquivo com o nome de destino, ele será sobrescrito silenciosamente. Use <code>mv -i</code> para ser perguntada antes de sobrescrever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 4: COMANDO RM ═══ -->
+<section id="s4">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>☠️ Comando rm - Atenção</h2>
+      <p>O comando mais perigoso do Terminal. Leia com atenção total.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s4','☠️ Comando rm - Atenção')">💬 Dúvidas <span class="doubt-count" id="dc-s4" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s4" onclick="toggleDone('s4')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="box box-danger">
+    <div class="box-title">⚠️ Por que o rm é tão perigoso</div>
+    <p><strong>rm deleta permanentemente.</strong> Não vai para a Lixeira. Não tem Ctrl+Z. Não tem desfazer. O arquivo some do disco. Em muitos casos, é irrecuperável — mesmo com software especializado.</p>
+  </div>
+
+  <div class="topic">
+    <h3>O que cada flag do rm faz</h3>
+    <table>
+      <tr><th>Flag</th><th>O que faz</th><th>Risco</th></tr>
+      <tr><td><code>rm arquivo.txt</code></td><td>Deleta um único arquivo</td><td><span class="badge badge-warn">MÉDIO</span></td></tr>
+      <tr><td><code>rm -i arquivo.txt</code></td><td>Pergunta antes de deletar cada um (SEGURO)</td><td><span class="badge badge-green">BAIXO</span></td></tr>
+      <tr><td><code>rm -r pasta/</code></td><td>Deleta pasta e todo seu conteúdo recursivamente</td><td><span class="badge badge-danger">ALTO</span></td></tr>
+      <tr><td><code>rm -f arquivo</code></td><td>Força a deleção sem perguntar, ignora erros</td><td><span class="badge badge-danger">ALTO</span></td></tr>
+      <tr><td><code>rm -rf pasta/</code></td><td>Recursivo + forçado — a combinação mais destrutiva</td><td><span class="badge badge-danger">EXTREMO</span></td></tr>
+      <tr><td><code>rm *</code></td><td>Deleta TUDO na pasta atual (o * expande para todos os arquivos)</td><td><span class="badge badge-danger">ALTO</span></td></tr>
+      <tr><td><code>rm *.txt</code></td><td>Deleta todos os .txt na pasta atual</td><td><span class="badge badge-warn">MÉDIO</span></td></tr>
+    </table>
+  </div>
+
+  <div class="topic">
+    <h3>Por que rm -rf é a combinação mais destrutiva</h3>
+    <ul>
+      <li><code>-r</code> = desce em todas as subpastas e deleta tudo dentro</li>
+      <li><code>-f</code> = não pergunta nada, ignora arquivos que não existem, ignora erros</li>
+      <li>Juntos: destroem tudo no caminho sem dar chance de cancelar</li>
+    </ul>
+    <pre><code class="language-bash"># Exemplo do que NÃO fazer:
+rm -rf ~/Desktop/meu-projeto/   # deleta o projeto inteiro para sempre
+
+# O equivalente "seguro" seria:
+trash ~/Desktop/meu-projeto/    # vai para a Lixeira</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>O Problema do Espaço no rm</h3>
+    <div class="box box-danger">
+      <div class="box-title">⚠️ Erro de espaço — causou catástrofes reais</div>
+      <p>Um espaço mal colocado pode mudar completamente o que será deletado:</p>
+      <pre><code># Intenção: deletar "minha pasta"
+rm -rf minha-pasta
+
+# Mas se você escrever com espaço sem aspas:
+rm -rf minha pasta
+# Isso deleta DOIS itens: "minha" e "pasta" (se existirem)
+
+# SEMPRE use aspas em nomes com espaço:
+rm -rf "minha pasta"</code></pre>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Protocolo de segurança antes do rm</h3>
+    <p>Se por algum motivo você precisar usar rm, siga este protocolo:</p>
+    <ol>
+      <li>Digite <code>pwd</code> — confirme que está na pasta certa</li>
+      <li>Digite <code>ls</code> — veja o que tem na pasta</li>
+      <li>Teste com <code>ls</code> + o padrão antes: <code>ls *.log</code> antes de <code>rm *.log</code></li>
+      <li>Use <code>rm -i</code> (interativo) para confirmar cada arquivo</li>
+      <li>Prefira <code>trash</code> — vai para a Lixeira, pode recuperar</li>
+    </ol>
+    <pre><code># Protocolo seguro:
+pwd              # 1. onde estou?
+ls               # 2. o que tem aqui?
+ls *.log         # 3. o que seria afetado?
+rm -i *.log      # 4. deleta perguntando um por um</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Alternativas ao rm (use estas no lugar)</h3>
+    <table>
+      <tr><th>Em vez de</th><th>Use</th><th>Diferença</th></tr>
+      <tr><td><code>rm arquivo.txt</code></td><td><code>trash arquivo.txt</code></td><td>Vai para a Lixeira</td></tr>
+      <tr><td><code>rm -r pasta/</code></td><td><code>trash pasta/</code></td><td>Pasta vai para a Lixeira</td></tr>
+      <tr><td><code>rm arquivo.txt</code></td><td>Arraste para Lixeira no Finder</td><td>Interface gráfica, mais seguro</td></tr>
+    </table>
+  </div>
+
+  <div class="topic">
+    <h3>Quando rm é aceitável</h3>
+    <div class="box box-blue">
+      <p>Há situações onde rm faz sentido para profissionais, como limpar arquivos temporários em scripts automatizados, ou quando você tem CERTEZA absoluta do que está fazendo. Mas como iniciante, <strong>use sempre trash</strong>. Você pode criar o hábito de nunca usar rm diretamente — muitos desenvolvedores experientes fazem isso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 5: TRASH ═══ -->
+<section id="s5">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🗑 Trash — Delete Seguro</h2>
+      <p>A ferramenta que vai substituir o rm na sua rotina.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s5','🗑 Trash — Delete Seguro')">💬 Dúvidas <span class="doubt-count" id="dc-s5" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s5" onclick="toggleDone('s5')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="box box-green">
+    <div class="box-title">Por que usar trash</div>
+    <p><code>trash</code> envia arquivos para a Lixeira do Mac, exatamente como arrastar pelo Finder. Você pode recuperar qualquer coisa que deletou. É a forma segura de "deletar" pelo Terminal.</p>
+  </div>
+
+  <div class="topic">
+    <h3>Instalação do trash no Mac M1</h3>
+    <p>O <code>trash</code> não vem instalado por padrão. Você precisa do Homebrew primeiro (seção 8), depois:</p>
+    <pre><code># Instalar via Homebrew
+brew install trash
+
+# Verificar se instalou
+trash --version</code></pre>
+    <div class="box box-rose">
+      <div class="box-title">Mac M1 — caminho do Homebrew</div>
+      <p>No Mac M1, o Homebrew fica em <code>/opt/homebrew/</code> (diferente do Intel que fica em <code>/usr/local/</code>). Se o comando não for encontrado, verifique se o Homebrew está configurado: <code>which brew</code></p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Como usar o trash</h3>
+    <pre><code># Mover arquivo para Lixeira
+trash arquivo.txt
+
+# Mover pasta para Lixeira
+trash minha-pasta/
+
+# Mover vários de uma vez
+trash *.log
+
+# Mover com caminho absoluto (mais seguro)
+trash ~/Desktop/arquivo.txt
+
+# Listar o que está na Lixeira
+trash -l
+
+# Esvaziar Lixeira pelo Terminal (cuidado!)
+trash -e</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Como recuperar um arquivo deletado com trash</h3>
+    <ol>
+      <li>Abra o Finder</li>
+      <li>Clique em Lixeira (ícone no Dock)</li>
+      <li>Encontre o arquivo</li>
+      <li>Clique com botão direito → Colocar de volta</li>
+    </ol>
+    <p>Ou via Terminal:</p>
+    <pre><code># Ver o que está na Lixeira
+ls ~/.Trash/
+
+# Mover arquivo da Lixeira de volta
+mv ~/.Trash/arquivo.txt ~/Desktop/</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Criar um alias: rm = trash</h3>
+    <p>Você pode fazer com que toda vez que digitar <code>rm</code>, o Mac use <code>trash</code> no lugar:</p>
+    <pre><code># Abrir o arquivo de configuração do Zsh
+nano ~/.zshrc
+
+# Adicionar essa linha:
+alias rm='trash'
+
+# Salvar: Ctrl+O, Enter, Ctrl+X
+# Aplicar a mudança:
+source ~/.zshrc</code></pre>
+    <div class="box box-warn">
+      <div class="box-title">Cuidado com este alias</div>
+      <p>Com esse alias, <code>rm</code> passará a usar trash. Mas se você trabalhar em outros sistemas (servidores Linux, por ex.) o trash não existe e o <code>rm</code> real voltará a ser usado. Saiba disso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 6: VER CONTEÚDO ═══ -->
+<section id="s6">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🔍 Ver Conteúdo de Arquivos</h2>
+      <p>Ler arquivos sem abrir aplicativos.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s6','🔍 Ver Conteúdo de Arquivos')">💬 Dúvidas <span class="doubt-count" id="dc-s6" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s6" onclick="toggleDone('s6')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Comandos de leitura</h3>
+    <table>
+      <tr><th>Comando</th><th>O que faz</th><th>Quando usar</th></tr>
+      <tr><td><code>cat arquivo.txt</code></td><td>Imprime o arquivo inteiro no Terminal</td><td>Arquivos pequenos</td></tr>
+      <tr><td><code>less arquivo.txt</code></td><td>Lê página por página (use q para sair)</td><td>Arquivos grandes</td></tr>
+      <tr><td><code>head arquivo.txt</code></td><td>Mostra as 10 primeiras linhas</td><td>Ver início</td></tr>
+      <tr><td><code>head -20 arquivo.txt</code></td><td>Mostra as 20 primeiras linhas</td><td>Ver início personalizado</td></tr>
+      <tr><td><code>tail arquivo.txt</code></td><td>Mostra as 10 últimas linhas</td><td>Ver final/logs</td></tr>
+      <tr><td><code>tail -f arquivo.log</code></td><td>Atualiza em tempo real (Ctrl+C para parar)</td><td>Monitorar logs</td></tr>
+      <tr><td><code>wc -l arquivo.txt</code></td><td>Conta linhas do arquivo</td><td>Ver tamanho</td></tr>
+      <tr><td><code>grep "texto" arquivo.txt</code></td><td>Busca texto dentro do arquivo</td><td>Pesquisar conteúdo</td></tr>
+    </table>
+
+    <h4>Navegar dentro do less</h4>
+    <table>
+      <tr><th>Tecla</th><th>Ação</th></tr>
+      <tr><td><code>q</code></td><td>Sair</td></tr>
+      <tr><td><code>Espaço</code></td><td>Próxima página</td></tr>
+      <tr><td><code>b</code></td><td>Página anterior</td></tr>
+      <tr><td><code>/palavra</code></td><td>Buscar texto</td></tr>
+      <tr><td><code>n</code></td><td>Próximo resultado da busca</td></tr>
+      <tr><td><code>G</code></td><td>Ir ao final</td></tr>
+      <tr><td><code>g</code></td><td>Ir ao início</td></tr>
+    </table>
+  </div>
+
+  <div class="topic">
+    <h3>Buscar arquivos com find</h3>
+    <pre><code># Encontrar arquivo por nome
+find ~/Desktop -name "*.pdf"
+
+# Encontrar arquivos modificados hoje
+find ~/Documents -mtime 0
+
+# Encontrar pastas
+find ~/Desktop -type d -name "meu*"
+
+# Buscar texto dentro de vários arquivos
+grep -r "palavra" ~/Documents/</code></pre>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 7: PERMISSÕES ═══ -->
+<section id="s7">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>⚙️ Permissões e sudo</h2>
+      <p>Entenda quem pode fazer o quê — e quando NÃO usar sudo.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s7','⚙️ Permissões e sudo')">💬 Dúvidas <span class="doubt-count" id="dc-s7" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s7" onclick="toggleDone('s7')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>O que é sudo</h3>
+    <p><code>sudo</code> = "Super User Do" — executa o próximo comando como administrador (root), com acesso a tudo no sistema.</p>
+    <div class="box box-danger">
+      <div class="box-title">Regra sobre sudo</div>
+      <p>Só use <code>sudo</code> quando você entende 100% o comando que vem depois. Com <code>sudo</code>, erros destroem o sistema inteiro, não só sua pasta de usuário.</p>
+    </div>
+    <pre><code># Sudo pede sua senha (a do Mac) — normal
+sudo comando-aqui
+
+# Ver quem você é
+whoami
+
+# Ver para qual usuário o sudo vai elevar
+sudo whoami   # retorna: root</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Permissões de arquivo: o que é aquele -rwxr-xr-x</h3>
+    <pre><code>ls -la
+# Exemplo de saída:
+-rw-r--r--  1 pricilla  staff   1234  15 mai  arquivo.txt
+drwxr-xr-x  5 pricilla  staff    160  14 mai  minha-pasta</code></pre>
+
+    <table>
+      <tr><th>Posição</th><th>Significa</th></tr>
+      <tr><td><code>-</code> ou <code>d</code></td><td>Arquivo (-) ou Diretório (d)</td></tr>
+      <tr><td><code>rw-</code> (posições 2-4)</td><td>Permissões do dono (r=ler, w=escrever, x=executar)</td></tr>
+      <tr><td><code>r--</code> (posições 5-7)</td><td>Permissões do grupo</td></tr>
+      <tr><td><code>r--</code> (posições 8-10)</td><td>Permissões de outros</td></tr>
+    </table>
+
+    <pre><code># Dar permissão de execução a um script
+chmod +x meu-script.sh
+
+# Rodar o script
+./meu-script.sh</code></pre>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 8: HOMEBREW ═══ -->
+<section id="s8">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🧰 Homebrew no Mac M1</h2>
+      <p>O gerenciador de pacotes do Mac — instala ferramentas de Terminal.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s8','🧰 Homebrew no Mac M1')">💬 Dúvidas <span class="doubt-count" id="dc-s8" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s8" onclick="toggleDone('s8')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>O que é o Homebrew</h3>
+    <p>Homebrew é como uma App Store para o Terminal — instala ferramentas, linguagens e utilitários com um comando. É a primeira coisa que a maioria dos desenvolvedores Mac instala.</p>
+
+    <div class="box box-rose">
+      <div class="box-title">Diferença importante no Mac M1 (Apple Silicon)</div>
+      <p>No Mac M1, o Homebrew instala tudo em <code>/opt/homebrew/</code> (ao invés de <code>/usr/local/</code> nos Macs Intel). Isso é importante se você seguir tutoriais antigos.</p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Instalar o Homebrew</h3>
+    <pre><code>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</code></pre>
+    <p>Após instalar, siga as instruções que aparecem para adicionar o Homebrew ao PATH. No M1 você vai precisar rodar:</p>
+    <pre><code>echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Comandos básicos do Homebrew</h3>
+    <table>
+      <tr><th>Comando</th><th>O que faz</th></tr>
+      <tr><td><code>brew install nome</code></td><td>Instala um programa</td></tr>
+      <tr><td><code>brew uninstall nome</code></td><td>Remove um programa</td></tr>
+      <tr><td><code>brew update</code></td><td>Atualiza a lista de pacotes</td></tr>
+      <tr><td><code>brew upgrade</code></td><td>Atualiza todos os programas instalados</td></tr>
+      <tr><td><code>brew list</code></td><td>Lista o que está instalado</td></tr>
+      <tr><td><code>brew search nome</code></td><td>Busca um pacote</td></tr>
+      <tr><td><code>brew doctor</code></td><td>Diagnostica problemas no Homebrew</td></tr>
+      <tr><td><code>brew install --cask nome</code></td><td>Instala apps gráficos (ex: VS Code)</td></tr>
+    </table>
+
+    <h4>Primeiras instalações recomendadas</h4>
+    <pre><code>brew install trash      # delete seguro
+brew install git        # controle de versão
+brew install tree       # visualizar estrutura de pastas
+brew install wget       # baixar arquivos
+brew install node       # JavaScript/Node.js</code></pre>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 9: BOAS PRÁTICAS ═══ -->
+<section id="s9">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🛠 Boas Práticas</h2>
+      <p>Hábitos que separam quem trabalha com segurança de quem tem acidentes.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s9','🛠 Boas Práticas')">💬 Dúvidas <span class="doubt-count" id="dc-s9" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s9" onclick="toggleDone('s9')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Hábitos essenciais</h3>
+    <ol>
+      <li><strong>Tab sempre</strong> — use Tab para autocompletar, evita erros de digitação em caminhos</li>
+      <li><strong>pwd antes de deletar</strong> — confirme onde você está</li>
+      <li><strong>ls antes de agir</strong> — veja o que está na pasta antes de qualquer operação</li>
+      <li><strong>trash em vez de rm</strong> — crie este hábito desde o início</li>
+      <li><strong>-i nas operações destrutivas</strong> — <code>rm -i</code>, <code>mv -i</code> pedem confirmação</li>
+      <li><strong>Leia mensagens de erro</strong> — o Terminal sempre diz o que deu errado</li>
+      <li><strong>Ctrl+C quando em dúvida</strong> — cancela qualquer comando em andamento</li>
+      <li><strong>man antes de novo comando</strong> — <code>man ls</code> abre o manual do ls</li>
+    </ol>
+  </div>
+
+  <div class="topic">
+    <h3>Organização de projetos</h3>
+    <pre><code># Estrutura recomendada
+~/Projects/
+├── cliente-a/
+│   ├── arquivos-fontes/
+│   ├── entregues/
+│   └── referencias/
+└── cliente-b/
+    └── ...</code></pre>
+    <p>Mantenha projetos fora do Desktop. O Desktop é temporário — arquivos importantes devem estar em <code>~/Documents</code> ou <code>~/Projects</code>.</p>
+  </div>
+
+  <div class="topic">
+    <h3>Como sair de situações "travadas"</h3>
+    <table>
+      <tr><th>Situação</th><th>Solução</th></tr>
+      <tr><td>Comando rodando sem parar</td><td><code>Ctrl + C</code></td></tr>
+      <tr><td>Travou em algum programa</td><td><code>q</code> ou <code>:q</code> ou <code>Ctrl + C</code></td></tr>
+      <tr><td>Entrou no editor vim por acidente</td><td>Aperte <code>Esc</code>, depois <code>:q!</code> e Enter</td></tr>
+      <tr><td>Terminal completamente travado</td><td><code>Cmd + Q</code> para fechar ou abrir nova janela</td></tr>
+      <tr><td>Digitou senha errada no sudo</td><td>Tente novamente — você tem 3 tentativas</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 10: SE DER ERRADO ═══ -->
+<section id="s10">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>🚨 Se Algo Der Errado</h2>
+      <p>Calma. Leia aqui o que fazer antes de entrar em pânico.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s10','🚨 Se Algo Der Errado')">💬 Dúvidas <span class="doubt-count" id="dc-s10" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s10" onclick="toggleDone('s10')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Deletou um arquivo com rm?</h3>
+    <ol>
+      <li><strong>Não faça mais nada no computador</strong> — cada ação pode sobrescrever os dados</li>
+      <li>Se tinha backup no Time Machine: <strong>Finder → Time Machine → navegar de volta no tempo</strong></li>
+      <li>Se não tinha backup, tente <strong>software de recuperação</strong>: Disk Drill, Data Rescue, TestDisk</li>
+      <li>Para arquivos muito importantes: consulte um técnico especializado em recuperação de dados</li>
+    </ol>
+    <div class="box box-warn">
+      <div class="box-title">Realidade sobre recuperação</div>
+      <p>Com SSDs modernos (como o do Mac M1), a recuperação após rm é muito mais difícil do que em HDs antigos, pois o SSD apaga os blocos imediatamente. A prevenção (usar trash, ter Time Machine) é muito mais confiável do que a recuperação.</p>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>Arquivos na Lixeira (usado trash ou Finder)</h3>
+    <pre><code># Ver o que está na Lixeira
+ls ~/.Trash/
+
+# Recuperar um arquivo específico
+mv ~/.Trash/arquivo.txt ~/Desktop/
+
+# Ou pelo Finder: abra a Lixeira → botão direito → Colocar de Volta</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Lendo mensagens de erro</h3>
+    <pre><code># Exemplos comuns de erros:
+rm: arquivo.txt: No such file or directory
+# → o arquivo não existe com esse nome (verifique ls)
+
+Permission denied
+# → você não tem permissão. Verifique se precisa de sudo
+
+command not found: trash
+# → o programa não está instalado. Instale com brew install trash
+
+No such file or directory
+# → o caminho está errado. Use Tab para autocompletar</code></pre>
+  </div>
+
+  <div class="topic">
+    <h3>Time Machine — configure agora</h3>
+    <div class="box box-green">
+      <ol>
+        <li>Conecte um HD externo (pelo menos 2x o tamanho do seu Mac)</li>
+        <li>Vá em <strong>Preferências do Sistema → Time Machine</strong></li>
+        <li>Clique em "Selecionar disco de backup" → escolha o HD externo</li>
+        <li>Ative o Time Machine</li>
+        <li>O backup inicial leva algumas horas — deixe conectado</li>
+      </ol>
+      <p style="margin-top:10px">Com o Time Machine ativo, você pode recuperar qualquer arquivo dos últimos dias, semanas ou meses. É a rede de segurança mais importante que existe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 11: PLANO 4 SEMANAS ═══ -->
+<section id="s11">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>📅 Plano de Estudo — 4 Semanas</h2>
+      <p>Aprenda do zero com segurança, sem correr.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s11','📅 Plano de Estudo')">💬 Dúvidas <span class="doubt-count" id="dc-s11" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s11" onclick="toggleDone('s11')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="week-card">
+    <h4>Semana 1 — Orientação e Segurança</h4>
+    <ul>
+      <li>✅ Ler a seção de Segurança Primeiro completa</li>
+      <li>✅ Instalar Homebrew e trash</li>
+      <li>✅ Praticar: pwd, ls, cd — sem deletar nada ainda</li>
+      <li>✅ Aprender caminhos: ~ / . ..</li>
+      <li>✅ Configurar Time Machine</li>
+      <li>✅ Criar alias rm=trash no .zshrc</li>
+    </ul>
+  </div>
+  <div class="week-card">
+    <h4>Semana 2 — Operações Básicas</h4>
+    <ul>
+      <li>✅ mkdir, touch — criar pastas e arquivos</li>
+      <li>✅ cp — copiar arquivos (hábito de backup)</li>
+      <li>✅ mv — mover e renomear</li>
+      <li>✅ cat, less, head, tail — ler arquivos</li>
+      <li>✅ Praticar navegação: ir para Desktop, Documents, criar estrutura de pasta</li>
+    </ul>
+  </div>
+  <div class="week-card">
+    <h4>Semana 3 — Ferramentas e Produtividade</h4>
+    <ul>
+      <li>✅ grep — buscar texto em arquivos</li>
+      <li>✅ find — encontrar arquivos</li>
+      <li>✅ Homebrew — instalar e gerenciar pacotes</li>
+      <li>✅ Entender permissões básicas (ls -la)</li>
+      <li>✅ Praticar atalhos de teclado do Terminal</li>
+    </ul>
+  </div>
+  <div class="week-card">
+    <h4>Semana 4 — Confiança e Fluxo</h4>
+    <ul>
+      <li>✅ Usar o Terminal para tarefas reais do dia a dia</li>
+      <li>✅ Aprender .zshrc — aliases e personalização</li>
+      <li>✅ Introdução a git (controle de versão)</li>
+      <li>✅ Explorar pipe: <code>ls | grep .txt</code></li>
+      <li>✅ Revisão geral — o que ficou com dúvida?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 12: CHEAT SHEET ═══ -->
+<section id="s12">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>⚡ Cheat Sheet</h2>
+      <p>Referência rápida — consulte sempre que precisar.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s12','⚡ Cheat Sheet')">💬 Dúvidas <span class="doubt-count" id="dc-s12" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s12" onclick="toggleDone('s12')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="cheat-grid">
+    <div class="cheat-block">
+      <h4>Navegação</h4>
+      <table>
+        <tr><td><code>pwd</code></td><td>onde estou</td></tr>
+        <tr><td><code>ls -la</code></td><td>listar tudo</td></tr>
+        <tr><td><code>cd ~/Desktop</code></td><td>ir ao Desktop</td></tr>
+        <tr><td><code>cd ..</code></td><td>voltar uma pasta</td></tr>
+        <tr><td><code>cd -</code></td><td>pasta anterior</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>Criar</h4>
+      <table>
+        <tr><td><code>mkdir pasta</code></td><td>criar pasta</td></tr>
+        <tr><td><code>mkdir -p a/b/c</code></td><td>criar hierarquia</td></tr>
+        <tr><td><code>touch arq.txt</code></td><td>criar arquivo</td></tr>
+        <tr><td><code>cp -r src dest</code></td><td>copiar pasta</td></tr>
+        <tr><td><code>mv arq destino</code></td><td>mover/renomear</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>Delete Seguro</h4>
+      <table>
+        <tr><td><code>trash arq.txt</code></td><td>→ Lixeira</td></tr>
+        <tr><td><code>trash pasta/</code></td><td>pasta → Lixeira</td></tr>
+        <tr><td><code>ls ~/.Trash/</code></td><td>ver Lixeira</td></tr>
+        <tr><td><code>rm -i arq</code></td><td>rm com confirmação</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>Ler Arquivos</h4>
+      <table>
+        <tr><td><code>cat arq</code></td><td>imprimir tudo</td></tr>
+        <tr><td><code>less arq</code></td><td>página a página</td></tr>
+        <tr><td><code>head -20 arq</code></td><td>20 primeiras linhas</td></tr>
+        <tr><td><code>tail -f log</code></td><td>monitorar log</td></tr>
+        <tr><td><code>grep "txt" arq</code></td><td>buscar texto</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>Homebrew</h4>
+      <table>
+        <tr><td><code>brew install x</code></td><td>instalar</td></tr>
+        <tr><td><code>brew update</code></td><td>atualizar lista</td></tr>
+        <tr><td><code>brew upgrade</code></td><td>atualizar tudo</td></tr>
+        <tr><td><code>brew list</code></td><td>instalados</td></tr>
+        <tr><td><code>brew doctor</code></td><td>diagnosticar</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>Atalhos do Terminal</h4>
+      <table>
+        <tr><td><code>Tab</code></td><td>autocompletar</td></tr>
+        <tr><td><code>↑ ↓</code></td><td>histórico</td></tr>
+        <tr><td><code>Ctrl+C</code></td><td>cancelar</td></tr>
+        <tr><td><code>Ctrl+L</code></td><td>limpar tela</td></tr>
+        <tr><td><code>Ctrl+A / E</code></td><td>início / fim da linha</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>Emergência</h4>
+      <table>
+        <tr><td><code>Ctrl+C</code></td><td>parar comando</td></tr>
+        <tr><td><code>q</code></td><td>sair do less/man</td></tr>
+        <tr><td><code>Esc :q!</code></td><td>sair do vim</td></tr>
+        <tr><td><code>history</code></td><td>ver histórico</td></tr>
+        <tr><td><code>man cmd</code></td><td>manual do cmd</td></tr>
+      </table>
+    </div>
+    <div class="cheat-block">
+      <h4>NUNCA FAÇA</h4>
+      <table>
+        <tr><td><code>rm -rf /</code></td><td class="cmd-danger">destroi sistema</td></tr>
+        <tr><td><code>rm -rf ~</code></td><td class="cmd-danger">destroi home</td></tr>
+        <tr><td><code>rm -rf .</code></td><td class="cmd-danger">destroi pasta atual</td></tr>
+        <tr><td><code>rm -rf *</code></td><td class="cmd-danger">destroi tudo aqui</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SEÇÃO 13: GLOSSÁRIO ═══ -->
+<section id="s13">
+  <div class="section-header">
+    <div class="section-title-wrap">
+      <h2>📖 Glossário — Termos do Terminal</h2>
+      <p>Vocabulário básico que aparece em tutoriais, fóruns e documentações. Entenda o que significa antes de seguir em frente.</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn btn-doubt" onclick="openModal('s13','📖 Glossário de Termos')">💬 Dúvidas <span class="doubt-count" id="dc-s13" style="display:none"></span></button>
+      <button class="btn btn-done" id="done-s13" onclick="toggleDone('s13')">✓ Concluído</button>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>🖥 O ambiente</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Terminal <span class="term-en">/ Console</span></span>
+        <p>O app onde você digita. É apenas a janela — não processa nada sozinho. No Mac: app "Terminal" ou iTerm2.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Shell</span>
+        <p>O programa que fica <em>dentro</em> do Terminal e interpreta seus comandos. É o Shell que entende o que você digitou e executa.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Zsh <span class="term-en">/ Z Shell</span></span>
+        <p>O Shell padrão do seu Mac M1. A maioria dos tutoriais funciona igual para Zsh e Bash.</p>
+        <div class="example">echo $SHELL → /bin/zsh</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Bash <span class="term-en">/ Bourne Again Shell</span></span>
+        <p>O Shell mais antigo e comum no Linux. Era o padrão do Mac antes do Catalina (2019). Scripts que terminam em <code>.sh</code> normalmente são Bash.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Prompt</span>
+        <p>O símbolo que indica que o Terminal está esperando você digitar. No Zsh é <code>%</code>, no Bash é <code>$</code>. Se você ver <code>#</code>, está como root — cuidado.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Root <span class="term-en">/ Superusuário</span></span>
+        <p>O usuário administrador máximo do sistema — tem acesso total a tudo. Comandos com <code>sudo</code> rodam como root.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">sudo <span class="term-en">/ Super User Do</span></span>
+        <p>Prefixo que eleva o próximo comando para permissão de administrador. Pede sua senha do Mac.</p>
+        <div class="example">sudo comando-aqui</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Session / Sessão</span>
+        <p>O tempo que uma janela do Terminal fica aberta. Ao fechar, variáveis e processos temporários somem. O que persiste fica gravado em arquivos como <code>.zshrc</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>📁 Arquivos e caminhos</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Working Directory <span class="term-en">/ Diretório atual</span></span>
+        <p>A pasta onde você está "dentro" agora. Descubra com <code>pwd</code>. Todo comando age nessa pasta por padrão.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Home Directory <span class="term-en">/ Pasta pessoal</span></span>
+        <p>Sua pasta principal: <code>/Users/pricilla</code>. Representada pelo atalho <code>~</code> (til). É onde ficam Desktop, Documents, Downloads, etc.</p>
+        <div class="example">cd ~ → vai para /Users/pricilla</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Path <span class="term-en">/ Caminho</span></span>
+        <p>O endereço completo de um arquivo ou pasta. Pode ser <strong>absoluto</strong> (começa com /) ou <strong>relativo</strong> (a partir de onde você está).</p>
+        <div class="example">/Users/pricilla/Desktop/foto.jpg</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Hidden Files <span class="term-en">/ Arquivos ocultos</span></span>
+        <p>Arquivos cujo nome começa com <code>.</code> (ponto). Não aparecem no Finder por padrão. Para ver: <code>ls -a</code>.</p>
+        <div class="example">.zshrc   .DS_Store   .gitignore</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Extension <span class="term-en">/ Extensão</span></span>
+        <p>A parte do nome do arquivo depois do último ponto. Indica o tipo: <code>.txt</code> texto, <code>.sh</code> script, <code>.jpg</code> imagem. No Terminal não é obrigatória, mas é boa prática.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Symlink <span class="term-en">/ Link simbólico</span></span>
+        <p>Um atalho para outro arquivo ou pasta. Aparece com <code>l</code> na listagem do <code>ls -la</code> e tem uma seta <code>→</code> indicando para onde aponta.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>⌨️ Anatomia dos comandos</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Comando <span class="term-en">/ Command</span></span>
+        <p>A primeira palavra que você digita — é o programa que será executado.</p>
+        <div class="example">ls   cd   cp   mkdir   brew</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Argumento <span class="term-en">/ Argument</span></span>
+        <p>O que o comando vai agir. Normalmente um arquivo, pasta ou texto. Vem depois do comando e das flags.</p>
+        <div class="example">cp <strong>arquivo.txt</strong> <strong>~/Desktop/</strong></div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Flag / Opção <span class="term-en">/ Option</span></span>
+        <p>Modifica o comportamento do comando. Começa com <code>-</code> (curta) ou <code>--</code> (longa).</p>
+        <div class="example">ls -la     rm --interactive</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Wildcard <span class="term-en">/ Coringa</span></span>
+        <p><code>*</code> representa qualquer sequência de caracteres. <code>?</code> representa um único caractere. Muito útil — e perigoso com rm.</p>
+        <div class="example">ls *.jpg   →  lista todos os .jpg</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Pipe <code>|</code></span>
+        <p>Liga dois comandos: a saída do primeiro vira a entrada do segundo. Permite combinar comandos simples em operações poderosas.</p>
+        <div class="example">ls | grep ".txt"</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Redirect <code>&gt;</code> / <code>&gt;&gt;</code></span>
+        <p>Redireciona a saída de um comando para um arquivo. <code>&gt;</code> sobrescreve, <code>&gt;&gt;</code> adiciona ao final.</p>
+        <div class="example">echo "olá" >> notas.txt</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>🔀 Entrada e saída</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">stdin <span class="term-en">/ Standard Input</span></span>
+        <p>A entrada padrão — o que você digita no Terminal. Programas lêem daqui quando esperam sua resposta.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">stdout <span class="term-en">/ Standard Output</span></span>
+        <p>A saída padrão — onde o resultado dos comandos aparece. Você pode redirecionar para um arquivo com <code>&gt;</code>.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">stderr <span class="term-en">/ Standard Error</span></span>
+        <p>A saída de erros — mensagens de erro aparecem aqui (normalmente em vermelho). Separado do stdout.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Exit Code <span class="term-en">/ Código de saída</span></span>
+        <p><code>0</code> = sucesso. Qualquer outro número = erro. Para ver o exit code do último comando: <code>echo $?</code></p>
+        <div class="example">ls arquivo.txt; echo $?  →  0 (ok)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>⚙️ Variáveis e configuração</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Variável de ambiente <span class="term-en">/ Environment Variable</span></span>
+        <p>Valores que o sistema guarda e disponibiliza para todos os programas. Começam com <code>$</code> quando usadas.</p>
+        <div class="example">echo $HOME    echo $USER</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">PATH</span>
+        <p>Variável especial que lista as pastas onde o Shell procura por programas. Se um comando não é encontrado, provavelmente não está no PATH.</p>
+        <div class="example">echo $PATH</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">.zshrc</span>
+        <p>Arquivo de configuração do Zsh. Roda toda vez que você abre o Terminal. É onde você coloca aliases, variáveis e personalizações.</p>
+        <div class="example">~/.zshrc</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">alias</span>
+        <p>Atalho que você cria para um comando longo. Definido no <code>.zshrc</code>. Exemplo: você pode criar <code>alias rm='trash'</code>.</p>
+        <div class="example">alias ll='ls -la'</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">source</span>
+        <p>Recarrega um arquivo de configuração sem precisar fechar o Terminal. Use após editar o <code>.zshrc</code>.</p>
+        <div class="example">source ~/.zshrc</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">export</span>
+        <p>Torna uma variável disponível para programas filhos (não só para o Shell atual).</p>
+        <div class="example">export NOME="Pricilla"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>🔧 Processos</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Process <span class="term-en">/ Processo</span></span>
+        <p>Um programa em execução. Cada comando que você roda vira um processo com um número único chamado PID.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">PID <span class="term-en">/ Process ID</span></span>
+        <p>Número único que identifica um processo em execução. Use <code>ps aux</code> para ver todos os processos.</p>
+        <div class="example">ps aux | grep Terminal</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Foreground <span class="term-en">/ Primeiro plano</span></span>
+        <p>Processo que trava o Terminal enquanto roda — você não consegue digitar até ele terminar. Use Ctrl+C para cancelar.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Background <span class="term-en">/ Segundo plano</span></span>
+        <p>Processo que roda "por trás" sem travar o Terminal. Adicione <code>&amp;</code> no final do comando para rodar em background.</p>
+        <div class="example">comando-longo &amp;</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">kill</span>
+        <p>Comando para encerrar um processo pelo PID. <code>kill -9</code> força o encerramento imediato (último recurso).</p>
+        <div class="example">kill 1234    kill -9 1234</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Ctrl + C</span>
+        <p>Interrompe o processo em execução no Terminal. É o "parar tudo agora" mais usado no dia a dia.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>📜 Scripts e automação</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Script</span>
+        <p>Arquivo de texto com uma sequência de comandos que é executado de uma vez. Normalmente salvo com extensão <code>.sh</code>.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Shebang <code>#!/bin/zsh</code></span>
+        <p>Primeira linha de um script. Diz ao sistema qual Shell deve interpretar o arquivo.</p>
+        <div class="example">#!/bin/zsh   ou   #!/bin/bash</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">Executável <span class="term-en">/ chmod +x</span></span>
+        <p>Um arquivo que pode ser "rodado" diretamente. Para tornar um script executável use <code>chmod +x script.sh</code>, depois <code>./script.sh</code>.</p>
+      </div>
+      <div class="gloss-card">
+        <span class="term">cron / crontab</span>
+        <p>Sistema de agendamento do Unix — roda scripts automaticamente em horários definidos. <code>crontab -e</code> edita os agendamentos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic">
+    <h3>🌐 Rede e pacotes</h3>
+    <div class="gloss-grid">
+      <div class="gloss-card">
+        <span class="term">Homebrew <span class="term-en">/ brew</span></span>
+        <p>Gerenciador de pacotes do Mac — instala programas de Terminal com um comando. No M1 fica em <code>/opt/homebrew/</code>.</p>
+        <div class="example">brew install nome</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">curl</span>
+        <p>Faz requisições para URLs pelo Terminal — baixa arquivos, chama APIs. Vem instalado no Mac.</p>
+        <div class="example">curl https://exemplo.com/arquivo</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">wget</span>
+        <p>Similar ao curl, focado em baixar arquivos. Não vem no Mac por padrão — instale com Homebrew.</p>
+        <div class="example">wget https://url-do-arquivo</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">SSH <span class="term-en">/ Secure Shell</span></span>
+        <p>Protocolo para acessar outro computador remotamente pelo Terminal de forma segura. Muito usado para acessar servidores.</p>
+        <div class="example">ssh usuario@192.168.1.1</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">git</span>
+        <p>Sistema de controle de versão — salva o histórico de alterações em projetos. É o próximo grande passo após dominar o Terminal básico.</p>
+        <div class="example">git init   git add .   git commit</div>
+      </div>
+      <div class="gloss-card">
+        <span class="term">man <span class="term-en">/ Manual</span></span>
+        <p>Abre o manual oficial de qualquer comando. Use sempre que tiver dúvida sobre o que uma flag faz. Saia com <code>q</code>.</p>
+        <div class="example">man ls    man cp    man rm</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box box-blue">
+    <div class="box-title">Dica de leitura</div>
+    <p>Quando encontrar um termo desconhecido em um tutorial, volte aqui. Se não estiver no glossário, registre como dúvida — é sinal de que precisa entrar nesta lista.</p>
+  </div>
+
+</section>
+
+</main>
+
+<!-- ══════════════ SCRIPT ══════════════ -->
+<script>
+  const TOTAL_SECTIONS = 14;
+  let currentModal = null;
+  let currentVisibleSection = 's0';
+
+  // ── Nomes das seções ────────────────────────────────
+  const SECTION_NAMES = {
+    s0:'🛡️ Segurança Primeiro', s1:'💻 O que é o Terminal',
+    s2:'🗂 Navegação Básica',   s3:'📄 Arquivos e Pastas',
+    s4:'☠️ Comando rm - Atenção',         s5:'🗑 Trash — Delete Seguro',
+    s6:'🔍 Ver Conteúdo',       s7:'⚙️ Permissões e sudo',
+    s8:'🧰 Homebrew Mac M1',    s9:'🛠 Boas Práticas',
+    s10:'🚨 Se Algo Der Errado',s11:'📅 Plano de Estudo',
+    s12:'⚡ Cheat Sheet',       s13:'📖 Glossário de Termos'
+  };
+
+  // ── Estado ──────────────────────────────────────────
+  function getState() {
+    return JSON.parse(localStorage.getItem('terminal-guide') || '{"done":{},"doubts":{}}');
+  }
+  function saveState(state) {
+    localStorage.setItem('terminal-guide', JSON.stringify(state));
+  }
+
+  // ── Progresso ───────────────────────────────────────
+  function updateProgress() {
+    const state = getState();
+    const done = Object.values(state.done).filter(Boolean).length;
+    const pct = Math.round((done / TOTAL_SECTIONS) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-pct').textContent = pct + '%';
+
+    // atualizar nav
+    for (let i = 0; i < TOTAL_SECTIONS; i++) {
+      const id = 's' + i;
+      const link = document.querySelector(`nav a[data-id="${id}"]`);
+      if (!link) continue;
+      if (state.done[id]) link.classList.add('done');
+      else link.classList.remove('done');
+    }
+
+    // atualizar botões done (topo e rodapé)
+    for (let i = 0; i < TOTAL_SECTIONS; i++) {
+      const id = 's' + i;
+      const isDone = !!state.done[id];
+      // botão do topo
+      const btn = document.getElementById('done-' + id);
+      if (btn) {
+        btn.classList.toggle('active', isDone);
+        btn.textContent = isDone ? '✓ Concluído' : '✓ Concluído';
+      }
+      // botão do rodapé
+      const btnB = document.getElementById('done-bottom-' + id);
+      if (btnB) {
+        btnB.classList.toggle('active', isDone);
+        btnB.textContent = isDone ? '✓ Concluído' : 'Marcar como concluído';
+      }
+    }
+
+    // atualizar contadores de dúvidas
+    for (let i = 0; i < TOTAL_SECTIONS; i++) {
+      const id = 's' + i;
+      const doubts = state.doubts[id] || [];
+      const badge = document.getElementById('dc-' + id);
+      if (!badge) continue;
+      if (doubts.length > 0) {
+        badge.textContent = doubts.length;
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+  }
+
+  function toggleDone(id) {
+    const state = getState();
+    state.done[id] = !state.done[id];
+    saveState(state);
+    updateProgress();
+    showToast(state.done[id] ? '✓ Seção marcada como concluída!' : 'Marcação removida', state.done[id] ? 'green' : '');
+  }
+
+  // ── FAB — abre modal da seção visível ───────────────
+  function openModalFab() {
+    openModal(currentVisibleSection, SECTION_NAMES[currentVisibleSection]);
+  }
+
+  function updateFab(sectionId) {
+    currentVisibleSection = sectionId;
+    const titleEl = document.getElementById('topbar-title');
+    if (titleEl) titleEl.textContent = SECTION_NAMES[sectionId] || 'Terminal · Mac M1';
+    const state = getState();
+    const doubts = (state.doubts[sectionId] || []).length;
+    const label = document.getElementById('fab-label');
+    const badge = document.getElementById('fab-badge');
+    const name = SECTION_NAMES[sectionId] || 'Dúvida';
+    // mostra só o emoji + nome curto
+    label.textContent = name.length > 22 ? name.slice(0,22) + '…' : name;
+    if (doubts > 0) {
+      badge.textContent = doubts;
+      badge.classList.add('visible');
+    } else {
+      badge.classList.remove('visible');
+    }
+  }
+
+  // IntersectionObserver — detecta seção visível
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) updateFab(entry.target.id);
+    });
+  }, { rootMargin: '-20% 0px -60% 0px', threshold: 0 });
+
+  document.querySelectorAll('section[id]').forEach(s => observer.observe(s));
+
+  // ── Modal Dúvidas ────────────────────────────────────
+  function openModal(sectionId, sectionName) {
+    currentModal = sectionId;
+    document.getElementById('modal-topic-name').textContent = sectionName;
+    document.getElementById('doubt-text').value = '';
+    renderSavedDoubts(sectionId);
+    document.getElementById('overlay').classList.add('open');
+    setTimeout(() => document.getElementById('doubt-text').focus(), 100);
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('overlay')) closeModalDirect();
+  }
+
+  function closeModalDirect() {
+    document.getElementById('overlay').classList.remove('open');
+    currentModal = null;
+  }
+
+  function saveDoubt() {
+    const text = document.getElementById('doubt-text').value.trim();
+    if (!text) return;
+    const state = getState();
+    if (!state.doubts[currentModal]) state.doubts[currentModal] = [];
+    state.doubts[currentModal].push({ text, date: new Date().toLocaleDateString('pt-BR') });
+    saveState(state);
+    document.getElementById('doubt-text').value = '';
+    renderSavedDoubts(currentModal);
+    updateProgress();
+    updateFab(currentVisibleSection);
+    showToast('Dúvida salva!', 'rose');
+  }
+
+  function deleteDoubt(sectionId, index) {
+    const state = getState();
+    state.doubts[sectionId].splice(index, 1);
+    saveState(state);
+    renderSavedDoubts(sectionId);
+    updateProgress();
+    updateFab(currentVisibleSection);
+  }
+
+  function renderSavedDoubts(sectionId) {
+    const state = getState();
+    const doubts = state.doubts[sectionId] || [];
+    const container = document.getElementById('saved-doubts-list');
+    if (doubts.length === 0) { container.innerHTML = ''; return; }
+    container.innerHTML = '<h4>Dúvidas salvas</h4>' + doubts.map((d, i) =>
+      `<div class="saved-doubt-item">
+        <div style="flex:1"><span style="font-size:11px;color:#555;display:block;margin-bottom:3px">${d.date}</span>${d.text}</div>
+        <button class="del-doubt" onclick="deleteDoubt('${sectionId}',${i})" title="Remover">✕</button>
+      </div>`
+    ).join('');
+  }
+
+  // ── Copiar todas as dúvidas ─────────────────────────
+  function copyAllDoubts() {
+    const state = getState();
+    const sections = SECTION_NAMES;
+    let output = '# Minhas Dúvidas — Guia Terminal\n\n';
+    let total = 0;
+    for (const [id, name] of Object.entries(sections)) {
+      const doubts = state.doubts[id] || [];
+      if (doubts.length === 0) continue;
+      output += `## ${name}\n`;
+      doubts.forEach((d, i) => { output += `${i+1}. ${d.text}\n`; total++; });
+      output += '\n';
+    }
+    if (total === 0) { showToast('Nenhuma dúvida registrada ainda.', ''); return; }
+    navigator.clipboard.writeText(output).then(() => {
+      showToast(`${total} dúvida(s) copiadas!`, 'rose');
+    });
+  }
+
+  // ── Toast ────────────────────────────────────────────
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── Teclado ──────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModalDirect();
+    if (e.key === 'Enter' && e.metaKey && document.getElementById('overlay').classList.contains('open')) saveDoubt();
+  });
+
+  // ── Busca ────────────────────────────────────────────
+  let searchIndex = [];
+  let activeHl = [];
+  let focusedResult = -1;
+
+  function buildIndex() {
+    searchIndex = [];
+    document.querySelectorAll('section[id]').forEach(section => {
+      const id   = section.id;
+      const name = SECTION_NAMES[id] || id;
+
+      // h3 = subtópico (mais específico e útil como resultado)
+      section.querySelectorAll('h3').forEach(h => {
+        searchIndex.push({ id, name, snippet: h.textContent.trim(), weight: 3 });
+      });
+      // parágrafos e células de tabela
+      section.querySelectorAll('p, td, li, .gloss-card p, pre code').forEach(el => {
+        const t = el.textContent.trim();
+        if (t.length > 12 && t.length < 400) {
+          searchIndex.push({ id, name, snippet: t, weight: 1, el });
+        }
+      });
+    });
+  }
+
+  function escapeReg(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function highlight(text, q) {
+    const re = new RegExp('(' + escapeReg(q) + ')', 'gi');
+    return text.replace(re, '<mark>$1</mark>');
+  }
+
+  function excerptAround(text, q, radius = 60) {
+    const idx = text.toLowerCase().indexOf(q.toLowerCase());
+    if (idx === -1) return text.slice(0, radius * 2) + '…';
+    const start = Math.max(0, idx - radius);
+    const end   = Math.min(text.length, idx + q.length + radius);
+    return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+  }
+
+  function performSearch(q) {
+    const results  = document.getElementById('search-results');
+    const clearBtn = document.getElementById('search-clear');
+    const nav      = document.getElementById('sidebar-nav');
+    q = q.trim();
+
+    clearBtn.classList.toggle('visible', q.length > 0);
+
+    if (!q) {
+      results.classList.remove('open');
+      results.innerHTML = '';
+      nav.style.display = '';
+      removeHighlights();
+      return;
+    }
+
+    nav.style.display = 'none';
+    results.classList.add('open');
+    focusedResult = -1;
+
+    // agrupar por seção, deduplica e prioriza por peso
+    const seen = new Map();
+    searchIndex.forEach(item => {
+      if (!item.snippet.toLowerCase().includes(q.toLowerCase())) return;
+      if (!seen.has(item.id)) seen.set(item.id, []);
+      seen.get(item.id).push(item);
+    });
+
+    if (seen.size === 0) {
+      results.innerHTML = `<div class="search-none">Nenhum resultado para "<strong>${q}</strong>"</div>`;
+      removeHighlights();
+      return;
+    }
+
+    // renderiza resultados (máx 3 snippets por seção)
+    let html = `<div class="sr-count">${seen.size} seção(ões) encontrada(s)</div>`;
+    seen.forEach((items, id) => {
+      const name = SECTION_NAMES[id] || id;
+      // pega o snippet mais relevante (h3 primeiro, senão o 1º conteúdo)
+      const best = items.sort((a,b) => b.weight - a.weight)[0];
+      const excerpt = excerptAround(best.snippet, q);
+      html += `
+        <a class="sr-item" href="#${id}" onclick="jumpTo('${id}','${q.replace(/'/g,"\\'")}')">
+          <span class="sr-section">${name}</span>
+          <span class="sr-match">${highlight(excerpt, q)}</span>
+        </a>`;
+    });
+    results.innerHTML = html;
+
+    // aplica highlights no conteúdo
+    removeHighlights();
+    applyHighlights(q);
+  }
+
+  function jumpTo(id, q) {
+    const section = document.getElementById(id);
+    if (!section) return;
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (isMobile()) closeSidebar();
+    // foca o primeiro highlight da seção
+    setTimeout(() => {
+      const first = section.querySelector('mark.hl');
+      if (first) {
+        first.classList.add('hl-focus');
+        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => first.classList.remove('hl-focus'), 2000);
+      }
+    }, 400);
+  }
+
+  function applyHighlights(q) {
+    activeHl = [];
+    const re = new RegExp('(' + escapeReg(q) + ')', 'gi');
+
+    // percorre nós de texto dentro do main, evitando scripts e estilos
+    function walk(node) {
+      if (node.nodeType === 3) { // texto
+        if (!re.test(node.textContent)) return;
+        re.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let last = 0, m;
+        re.lastIndex = 0;
+        while ((m = re.exec(node.textContent)) !== null) {
+          frag.appendChild(document.createTextNode(node.textContent.slice(last, m.index)));
+          const mark = document.createElement('mark');
+          mark.className = 'hl';
+          mark.textContent = m[0];
+          frag.appendChild(mark);
+          activeHl.push(mark);
+          last = re.lastIndex;
+        }
+        frag.appendChild(document.createTextNode(node.textContent.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+      } else if (node.nodeType === 1 &&
+                 !['SCRIPT','STYLE','MARK','CODE','PRE'].includes(node.tagName)) {
+        [...node.childNodes].forEach(walk);
+      }
+    }
+    walk(document.querySelector('main'));
+  }
+
+  function removeHighlights() {
+    document.querySelectorAll('mark.hl').forEach(m => {
+      m.outerHTML = m.textContent;
+    });
+    activeHl = [];
+  }
+
+  function clearSearch() {
+    const input = document.getElementById('search-input');
+    input.value = '';
+    input.focus();
+    performSearch('');
+  }
+
+  // teclado na busca: Esc limpa, ↑↓ navega resultados, Enter abre 1º
+  document.getElementById('search-input').addEventListener('input', e => {
+    performSearch(e.target.value);
+  });
+  document.getElementById('search-input').addEventListener('keydown', e => {
+    const items = document.querySelectorAll('.sr-item');
+    if (e.key === 'Escape') { clearSearch(); return; }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusedResult = Math.min(focusedResult + 1, items.length - 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusedResult = Math.max(focusedResult - 1, 0);
+    } else if (e.key === 'Enter' && items.length > 0) {
+      items[Math.max(focusedResult, 0)].click();
+      return;
+    } else return;
+    items.forEach((it, i) => it.classList.toggle('focused', i === focusedResult));
+    if (items[focusedResult]) items[focusedResult].scrollIntoView({ block: 'nearest' });
+  });
+
+  // atalho Cmd+K / Ctrl+K abre a busca
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      const input = document.getElementById('search-input');
+      input.focus();
+      input.select();
+      if (isMobile()) {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebar-overlay').classList.add('open');
+      }
+    }
+  });
+
+  // ── Toggle sidebar ──────────────────────────────────
+  const isMobile = () => window.innerWidth <= 768;
+
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const btn     = document.getElementById('menu-toggle');
+
+    if (isMobile()) {
+      const open = sidebar.classList.toggle('open');
+      overlay.classList.toggle('open', open);
+      btn.textContent = open ? '✕' : '☰';
+      btn.classList.toggle('open', open);
+    } else {
+      const collapsed = document.body.classList.toggle('sidebar-collapsed');
+      btn.textContent = collapsed ? '☰' : '✕';
+      btn.classList.toggle('open', !collapsed);
+    }
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('open');
+    const btn = document.getElementById('menu-toggle');
+    btn.textContent = '☰';
+    btn.classList.remove('open');
+  }
+
+  // fecha sidebar ao clicar em link (mobile)
+  document.querySelectorAll('nav a').forEach(a => {
+    a.addEventListener('click', () => { if (isMobile()) closeSidebar(); });
+  });
+
+  // ── Init ─────────────────────────────────────────────
+
+  // topbar: adiciona sombra ao rolar e atualiza título
+  const topbarEl = document.getElementById('topbar');
+  window.addEventListener('scroll', () => {
+    topbarEl.classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+
+  // Check do nav: clicável para marcar/desmarcar
+  document.querySelectorAll('nav a[data-id]').forEach(link => {
+    const id = link.dataset.id;
+    const check = link.querySelector('.check');
+    check.title = 'Marcar como concluído';
+    check.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleDone(id);
+    });
+  });
+
+  // Botão de conclusão no rodapé de cada seção
+  document.querySelectorAll('section[id]').forEach(section => {
+    const id = section.id;
+    const footer = document.createElement('div');
+    footer.className = 'section-bottom';
+    footer.innerHTML =
+      `<button class="btn-done-bottom" id="done-bottom-${id}" onclick="toggleDone('${id}')">Marcar como concluído</button>`;
+    section.appendChild(footer);
+  });
+
+  buildIndex();
+  updateProgress();
+  updateFab('s0');
+</script>
+</body>
+</html>
